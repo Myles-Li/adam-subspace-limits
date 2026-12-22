@@ -2,7 +2,7 @@
 #set page(paper: "a4", margin: (x: 22mm, top: 22mm, bottom: 21mm),
   header: context [
     #set text(size: 8pt, fill: rgb("#365566"))
-    ADAPTIVE OPTIMIZATION #h(1fr) RESEARCH NOTE  /  1.0
+    ADAPTIVE OPTIMIZATION #h(1fr) RESEARCH NOTE  /  1.1
     #v(-4pt)
     #line(length: 100%, stroke: 0.5pt+rgb("#9eadb4"))
   ],
@@ -28,7 +28,7 @@
 #text(12pt,fill:teal)[Sharp dimension and gain bounds for a frozen representation]
 #v(7pt)
 
-*Abstract.* A model can make exactly the same predictions in two coordinate systems and learn differently in each. We study a narrower design question. Can a fixed change of coordinates make every subsequent Adam step invisible on a specified subspace of old features? For a linear readout and zero stabilizer, the minimum ambient budget is a sum of strictly rounded reciprocal squared principal sines, with a separate rule for right angles. A positive stabilizer changes the answer even on an interval of gradient sizes bounded away from zero. With bounded singular values we derive the exact worst relative leakage under a first-step gain requirement when small gradients are allowed. These guarantees concern linear responses. In a small transfer study, widening the layerwise learning-rate menu nearly erased an apparent full-model penalty. A pre-adaptation gradient probe missed most harmful cases.
+*Abstract.* A model can make exactly the same predictions in two coordinate systems and learn differently in each. We study a narrower design question. Can a fixed change of coordinates make every subsequent Adam step invisible on a specified subspace of old features? For a linear readout and zero stabilizer, the minimum ambient budget is a sum of strictly rounded reciprocal squared principal sines, with a separate rule for right angles. A positive stabilizer changes the answer even on an interval of gradient sizes bounded away from zero. With bounded singular values we derive the exact worst relative leakage under a first-step gain requirement when small gradients are allowed. These guarantees concern linear responses. In a small transfer study, widening the layerwise learning-rate menu nearly erased an apparent full-model penalty. A one-gradient probe missed most harmful cases. An eight-trial list learned on prior tasks matched 14 of 15 full-grid winners on new transfers. Both searches exceeded a retention limit in two cases.
 
 = 1. The decision before fine-tuning
 
@@ -42,7 +42,7 @@ Let $U,V subset.eq RR^d$ be the old feature span and a subspace containing possi
 
 == Main distinctions
 
-At zero stabilizer, exact protection is a coordinate-counting problem. Allowing some relative leakage adds an angular tolerance when all training lengths matter. At positive stabilizer, arbitrarily small gradients instead expose a linear map. With a bound on stretching, its ability to redirect a gradient is limited by how much of that gradient it must preserve. Sections 2–7 derive these claims. Sections 8–9 test a cheap heuristic on accuracy and retention.
+At zero stabilizer, exact protection is a coordinate-counting problem. Allowing some relative leakage adds an angular tolerance when all training lengths matter. At positive stabilizer, arbitrarily small gradients instead expose a linear map. With a bound on stretching, its ability to redirect a gradient is limited by how much of that gradient it must preserve. Sections 2–7 derive these claims. Sections 8–9 and 11–12 test a heuristic. Section 13 checks Muon.
 
 #pagebreak()
 = 2. Which directions can Adam produce?
@@ -245,3 +245,74 @@ The supplementary Lean files prove the principal-coordinate criterion, the finit
 
 #text(9.8pt)[*Data sources.* Universal Dependencies #link("https://universaldependencies.org/treebanks/en_ewt/")[English EWT] and #link("https://universaldependencies.org/treebanks/de_gsd/")[German GSD], training files from release 2.16. E. Alpaydin and C. Kaynak, #link("https://doi.org/10.24432/C50P49")[Optical Recognition of Handwritten Digits], UCI Machine Learning Repository, via scikit-learn. No examples or derived features are distributed.]
 
+#pagebreak()
+= 11. Can eight trials replace 105?
+
+The three German winners for S in Section 9 suggest keeping the readout rate high and the other two rates low. We reconstructed a specific eight-trial list after seeing those runs. For $B$ use 0.002 or 0.0125. For $A$ and the earlier layers choose 0.00005 or 0.00032 independently. On the three development conditions this box contained 11 of 13 full-grid winners for S but only three for I. Giving everyone that box could favor S.
+
+We froze the box, controls and decision rule before training on new sources. We also gave each method its own list. Following the portfolio approach of #ax("2002.11887")[Metz et al.], add one setting at a time to maximize mean feasible new validation accuracy on development data, with the unchanged model always available. We weight German, shifted digits and turned digits equally after averaging seeds within each. These lists reuse $4 times 13 times 105$ development trials. They transfer a search space. The user still needs both old and new validation labels to select a model.
+
+*New transfers.* We used Italian ISDT to Portuguese Bosque and Dutch Alpino to Polish LFG (UD 2.16), and MNIST to USPS digits reduced to $8 times 8$. Each transfer has five disjoint blocks, each with its own seed, pretraining run and split. We kept the training and validation sizes of Section 8. Both tests use 500 sentences per block for tagging or 1,000 images per block for digits, sampled from the respective training files. We removed repeated lowercased token sequences or pooled pixel vectors within each pair before splitting. Documents or writers may overlap. Each candidate trains all layers for 30 steps. Every choice was saved before test scoring.
+
+#statement[*Locked decision.* Allow a mean new test accuracy drop of at most one percentage point per transfer and no additional count of old test cap violations versus S-wide. This is a descriptive tolerance. It does not establish statistical equivalence.]
+
+#results([Target],[S list],[New %],[Old Δ],[CE Δ],[Flip %],[Fails],
+[Portuguese],[105],[59.10],[−2.95],[+0.002],[8.20],[0/5],
+[Portuguese],[Box],[59.32],[−3.08],[+0.004],[8.42],[0/5],
+[Portuguese],[Own],[58.69],[−2.76],[+0.002],[7.96],[0/5],
+[Polish],[All three],[42.99],[−2.76],[−0.007],[8.86],[1/5],
+[USPS],[105],[42.08],[−1.04],[+0.033],[6.78],[1/5],
+[USPS],[Box],[39.36],[−1.10],[+0.035],[6.44],[1/5],
+[USPS],[Own],[42.08],[−1.04],[+0.033],[6.78],[1/5])
+#text(9.4pt)[*Table 3.* New accuracy, old accuracy change in points, old cross-entropy change in nats and fraction of old predictions changed. Fails counts blocks exceeding 0.075 nats or 10% changes on held-out old examples. Old accuracy before adaptation was 84.82%, 84.08% and 85.40%, respectively.]
+
+The box matched the wide winner in 4, 5 and 3 blocks, respectively. In the Portuguese miss it gained 1.09 test points. In the two digit misses it lost 5.10 and 8.50 points. Both wide winners used 0.08 for $B$, outside the box. The S-specific list included both. Dropping any one digit block left a mean loss of 1.28–3.40 points. The box failed the decision rule. The precomputed S-specific list contained 14 of 15 winners. Its only miss cost 2.07 points in one Portuguese block, or 0.42 points averaged over five. This secondary list met the same descriptive tolerance.
+
+#pagebreak()
+= 12. Which comparison changes the decision?
+
+The box beat the identity method with its own eight settings in all 15 paired blocks. This comparison alone misses a reversal on the digit task. When projection gets the same box it scores 34.38% on USPS. With its own eight settings projection reaches 45.42%, six points ahead of the box for S. It also changes fewer old predictions (6.32% versus 6.44%) and loses fewer old accuracy points (0.72 versus 1.10).
+
+#let smalltable(..x)=block(width:100%,[
+#set text(size:10pt)
+#set table(inset:(x:6pt,y:4pt),stroke:none,fill:(x,y)=>if y==0 {rgb("#dbece9")} else if calc.odd(y) {rgb("#f4f7f8")})
+#table(columns:(1fr,auto,auto,auto),align:(left,right,right,right),..x)
+])
+#smalltable([Method and eight-trial list],[Portuguese],[Polish],[USPS],
+[S, reconstructed box],[59.32 (0)],[42.99 (1)],[39.36 (1)],
+[S, own],[58.69 (0)],[42.99 (1)],[42.08 (1)],
+[I, own],[56.82 (2)],[39.87 (1)],[35.20 (1)],
+[P, own],[58.34 (1)],[40.89 (1)],[45.42 (0)],
+[R, own],[57.71 (0)],[40.40 (0)],[34.54 (1)],
+[R, shared scalar],[65.77 (1)],[43.59 (1)],[33.50 (1)],
+[H, borrowed from R],[57.19 (0)],[39.39 (0)],[35.48 (1)],
+[H, own (post hoc)],[57.19 (0)],[39.39 (0)],[35.16 (1)],
+[H, shared scalar (post hoc)],[63.90 (2)],[42.85 (1)],[33.62 (1)])
+#text(9.4pt)[*Table 4.* Mean new test accuracy in percent. Counts in parentheses give old test failures out of five. Every row is a separate policy. A shared scalar sets all three rates to one of eight values. Choosing the best row on these results would spend more than eight trials.]
+
+R adds a full old batch to each new batch. H uses half of each to keep the total example count fixed. It halves new supervision and does two forward passes. The locked H list came from R. After seeing the strong result for R with a scalar rate we gave H a separate development sweep and a scalar control. The H-specific list recovered the same language scores as the borrowed list. On Portuguese the scalar H policy gained 4.58 points over the S box but exceeded a limit twice. S had no violations there.
+
+*Stricter selection.* Tightening validation to 0.05 nats and 7.5% changes eliminated both held-out failures of the S box at the original limits. Its scores fell to 56.69%, 39.06% and 37.46%. The USPS gap to S-wide vanished because both selected more conservative models. A smaller search gap need not mean a better final model.
+
+*Dependence on development data.* In a post hoc validation check the S list learned from the two old digit shifts alone still contained 14 of 15 wide winners. Using only German kept two. The shifts share an old dataset. The sample is too small to infer which source will transfer best elsewhere.
+
+*Cost and scope.* Restricting to eight trials reduces charged fine-tuning steps from 3,150 to 240 per policy. We ran the larger sweep once and restricted the choices. These counts exclude data collection, portfolio construction, calibration, pretraining and scoring. We make no runtime claim. Optimizer tuning budgets and transfer across continual learning scenarios have been studied by #link("https://proceedings.mlr.press/v119/sivaprasad20a.html")[Sivaprasad et al.] and #ax("2403.09066")[Cha and Cho]. Our checks concern these specific lists and small models.
+
+#pagebreak()
+= 13. Why rotation alone cannot help full-matrix Muon
+
+For Adam, changing axes can change the effective direction of a step. An immediate control is to try the same intervention with an optimizer that treats the axes symmetrically. The symmetry of Muon is already known. #ax("2604.01472")[Du and Su, p. 8 and Fig. 2], give the two-sided matrix-sign identity. #ax("2608.05136v2")[Singh] discusses equivalent trajectories under rotations of factors. Here we check which parts of a finite implementation preserve that conclusion.
+
+#statement[*Implementation check (direct consequence).* In real arithmetic, rotate a weight, its gradient and its momentum by $rho(X)=U X V^top$ with fixed orthogonal $U,V$. With shared scalar schedules and the whole matrix processed together, the updated weight and momentum are rotated by the same map. Undoing the rotation recovers the original update. No full-rank assumption is needed.]
+
+We use the algorithm of #link("https://github.com/KellerJordan/Muon/blob/master/muon.py")[Jordan and contributors] before rounding. Form the moving average $M' = beta M + (1-beta) G$. The input $X$ is either $M'$ or $beta M'+(1-beta)G$. Divide by $sqrt(tr(X X^top)) + e$ with $e>0$. Apply any finite number of rounds
+$ X arrow.l a X + (b H + c H^2) X, quad H = X X^top, $
+where the implementation takes $a=3.4445$, $b=-4.775$, $c=2.0315$, $e=10^(-7)$ and usually five rounds. For a tall matrix, transpose first and transpose back. The final displacement uses a shape-dependent scalar and a scalar learning rate. Decoupled decay multiplies the weight by another scalar.
+
+*Check.* The trace is invariant because $H$ becomes $U H U^top$. Each power of $H$ transforms by the same conjugation. Thus the polynomial round commutes with $rho$. Transposition swaps the roles of $U,V$. The two momentum mixtures, the displacement and scalar decay commute as well. Induction over batches gives the claim, including from zero momentum.
+
+== The coupled case
+
+For an adjacent product $B A$, rotate to $(B Q^top, Q A)$. Let $D$ be the derivative with respect to the product, determined at each step by that product and a common batch. The gradients $D A^top$ and $B^top D$ transform to $D A^top Q^top$ and $Q B^top D$. The two updates stay paired, hence every product agrees. The Lean declarations #text("identical_back") and #text("same_product") verify these statements for matched schedules in each layer. They do not assume convergence to the polar factor.
+
+*Where it stops.* Applying Adam to the readout, mixing independently processed blocks, or retaining an unrotated nonzero buffer changes the premise. The public implementation casts to bfloat16. In three small CPU examples of five rounds the relative Frobenius discrepancy after inversion was below $3 times 10^(-15)$ in double precision and 4.2–6.9% in bfloat16. In a 12-step coupled example, the largest product entry difference was below $5 times 10^(-15)$ with matched state and exceeded one with either stale state or a hybrid Adam readout. These checks in #text("muon_check.py") measure numerical differences, without evidence of improved retention.

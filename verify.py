@@ -9,7 +9,7 @@ def verify():
         assert '/' not in name and '\\' not in name
         assert hashlib.sha256((root/name).read_bytes()).hexdigest()==expected,name
     print('manifest passed',flush=True)
-    for file in ['geometry.py','check.py','cumulative.py','report.py','expanded.py','sensitivity.py']:
+    for file in ['geometry.py','check.py','cumulative.py','report.py','expanded.py','sensitivity.py','menus.py','menu_report.py','menu_controls.py','half.py']:
         subprocess.run([sys.executable,'-B',file],check=True,cwd=root)
 def repeat(folder,archive):
     orig=read(root/archive)

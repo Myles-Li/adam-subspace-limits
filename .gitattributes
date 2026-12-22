@@ -1,0 +1,4 @@
+# The manifest and the locked pre-training protocol hash exact file bytes.
+* -text
+*.pdf binary
+*.gz binary
