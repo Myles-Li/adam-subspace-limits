@@ -4,15 +4,15 @@ Imagine adding a new language to a tagger. Before training, you can change two a
 
 For a **frozen representation and a linear readout**, the answer for all possible gradient histories can be computed from subspace angles. In the ideal sign limit, a direction with squared principal sine exactly one half needs three coordinates. Move just above that threshold and two suffice. With a positive Adam stabilizer the test changes. A second result gives the least possible worst relative interference for a required first-step gain.
 
-[Paper](paper.pdf) · [Typst source](paper.typ) · [Lean proof](Certificate.lean) · [Experiment protocol](Protocol.md) · [Prior work and scope](Prior.md)
+[Paper](paper.pdf) · [LaTeX source](paper.tex) · [Build instructions](BUILD.md) · [Lean proof](Certificate.lean) · [Experiment protocol](Protocol.md) · [Prior work and scope](Prior.md)
 
-Learning can change under reparameterization, and [SIB](https://openreview.net/attachment?id=p6MoyF2fiq&name=pdf) already uses this fact for retention. Our question concerns the **existence and limits of one fixed map**. The paper derives an exact dimension budget, its long-history extension, and a gain-constrained tradeoff. This is a research note, version 1.1. It has not received external peer review.
+Learning can change under reparameterization, and [SIB](https://openreview.net/attachment?id=p6MoyF2fiq&name=pdf) already uses this fact for retention. Our question concerns the **existence and limits of one fixed map**. The paper derives an exact dimension budget, its long-history extension, and a gain-constrained tradeoff. This is a research note, version 1.1.1. It has not received external peer review.
 
 The experiment uses a separate whitening heuristic. On English-to-German tagging a full-network disadvantage of 7.32 percentage points shrank to 0.12 after an exploratory expansion of the layerwise rate grid. The one-gradient predictor caught only three of nine harmful cases under the original rule. A head-only gain is weak evidence for full-model transfer.
 
 ## Can eight trials replace 105?
 
-Version 1.1.0 tests two shortlists for full-network Adam fine-tuning with PCA scaling. Both lists were fixed before training on three new transfers. A validation split on each new task still selects the final setting. The numbers are mean new-task test accuracies over five separately pretrained data blocks per transfer.
+The study introduced in [v1.1.0](https://github.com/Myles-Li/adam-subspace-limits/releases/tag/v1.1.0) tests two shortlists for full-network Adam fine-tuning with PCA scaling. Both lists were fixed before training on three new transfers. A validation split on each new task still selects the final setting. The numbers are mean new-task test accuracies over five separately pretrained data blocks per transfer.
 
 | Transfer | Fixed eight | Eight learned from earlier validation results | All 105 |
 |---|---:|---:|---:|
@@ -35,7 +35,7 @@ python -B verify.py
 python -B tables.py
 ```
 
-The first command checks the SHA-256 manifest, runs numerical tests and reconstructs summaries from both studies. It includes the [eight-trial menus](menus.json), [new scores](menu_scores.json.gz), [independent selection check](menu_report.py) and [extra replay control](half.py) for Tables 3 and 4. The second command independently reconstructs the original two accuracy tables and prediction counts from [scores.json.gz](scores.json.gz) and [wide.json.gz](wide.json.gz). [report.py](report.py) and [expanded.py](expanded.py) print arm-level retention, failures and runtimes. [sensitivity.py](sensitivity.py) gives feasibility counts and additional comparisons. Exact times and choices under a wall-clock cutoff can vary.
+The first command checks the SHA-256 manifest, runs numerical tests and reconstructs summaries from both studies. It includes the [eight-trial menus](menus.json), [new scores](menu_scores.json.gz), [independent selection check](menu_report.py) and [extra replay control](half.py) for Tables 3 and 4. The second command compares all 28 rows in the LaTeX tables with the archived [Typst source](paper.typ). It independently recomputes Tables 1 and 2 and the prediction counts from [scores.json.gz](scores.json.gz) and [wide.json.gz](wide.json.gz), then checks Tables 3 and 4 against the follow-up measurements. [report.py](report.py) and [expanded.py](expanded.py) print arm-level retention, failures and runtimes. [sensitivity.py](sensitivity.py) gives feasibility counts and additional comparisons. Exact times and choices under a wall-clock cutoff can vary.
 
 For only the mathematical examples run `python -B geometry.py`, `python -B cumulative.py` and `python -B check.py`. [geometry.py](geometry.py) takes orthonormal columns. Its `width` input is the **squared** sine as an exact rational. The numerical rotation helper deliberately rejects ambiguous boundaries. [cumulative.py](cumulative.py) supports exact rational comparisons, including angular tolerances with rational intermediate square roots. These small helpers do not certify floating-point training. In particular, taking a sign at an intended zero can turn roundoff into a full step. The test script reports an example.
 
@@ -66,7 +66,18 @@ The general principal vector decomposition, orthogonal extension to unused old d
 
 ## Rebuild the paper
 
-Run `typst compile paper.typ rebuilt.pdf` with Typst 0.15.1 and its default Libertinus fonts, or use the Python typst 0.15.2 binding. The paper intentionally has no author field. Differences between renderers may change the PDF hash.
+Version 1.1.1 typesets the same study as an independent JMLR-style preprint. The results, measurements, five Lean modules and proof boundaries are unchanged. The [LaTeX source](paper.tex) builds [the current PDF](paper.pdf). The [earlier source](paper.typ) is retained as an input to the table check. Its matching [v1.1.0 PDF](https://github.com/Myles-Li/adam-subspace-limits/blob/v1.1.0/paper.pdf) remains available.
+
+Use Python 3.11 or later, Tectonic 0.17.0 on PATH and the [pinned official style](BUILD.md). In an isolated environment, from this directory run
+
+~~~sh
+python -m pip install -r requirements.txt
+python -B get_style.py
+python -B build.py
+python -B check_pdf.py
+~~~
+
+The style is downloaded from its upstream repository and verified before use. The first build can fetch TeX resources. For a separate offline rebuild use `python -B build.py --cached --output rebuilt.pdf` followed by `python -B check_pdf.py rebuilt.pdf`. The checksums refer to the published bytes. See [BUILD.md](BUILD.md) for the exact inputs and diagnostics.
 
 ## Rerun the study
 
@@ -152,12 +163,12 @@ Run `python -B half.py pack hlogs` only in a separate working copy. It writes a 
 
 ## Credit and reuse
 
-For reuse, cite *When can a change of basis protect old outputs under Adam?*, [v1.1.0](https://github.com/Myles-Li/adam-subspace-limits/tree/v1.1.0), link to the applicable license and identify any changes. Retain the notices and prior-work links. This project used OpenAI Codex for research, programming, proofs, experiments and writing.
+For reuse, cite *When can a change of basis protect old outputs under Adam?*, [v1.1.1](https://github.com/Myles-Li/adam-subspace-limits/tree/v1.1.1), link to the applicable license and identify any changes. Retain the notices and prior-work links. This project used OpenAI Codex for research, programming, proofs, experiments and writing.
 
-* Original Python and Lean sources, build configuration and code snippets are offered under the [MIT license](LICENSE). The dependency manifest is build metadata referring to external projects.
+* Original research code, Lean sources, build configuration and code snippets are offered under the [MIT license](LICENSE). The preprint helpers `build.py` and `check_pdf.py` and the blank template used to start the manuscript retain their [separate MIT notice](STYLE-LICENSE). Keep the applicable copyright and permission notices. The official JMLR style is an external dependency with its own upstream notices. The dependency manifest is build metadata referring to external projects.
 * Original paper text, source, tables, Markdown and any original compilation rights in the aggregate measurements are offered under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Plain facts and hashes carry no additional restriction from us.
-* Third-party data and packages retain their own terms. No corpus text, image samples, features, model weights or third-party source trees are included. See Universal Dependencies [English EWT](https://universaldependencies.org/treebanks/en_ewt/) and [German GSD](https://universaldependencies.org/treebanks/de_gsd/) (CC BY-SA 4.0, respective treebank contributors). The scikit-learn digits data come from E. Alpaydin and C. Kaynak, [Optical Recognition of Handwritten Digits](https://doi.org/10.24432/C50P49), UCI, CC BY 4.0. The image shifts and rotations are applied locally. The embedded Libertinus font subset in the PDF is subject to the [SIL Open Font License](https://github.com/alerque/libertinus/blob/master/OFL.txt). External works and hyperlinks are excluded from the project licenses.
+* Third-party data and packages retain their own terms. No corpus text, image samples, features, model weights or third-party source trees are included. See Universal Dependencies [English EWT](https://universaldependencies.org/treebanks/en_ewt/) and [German GSD](https://universaldependencies.org/treebanks/de_gsd/) (CC BY-SA 4.0, respective treebank contributors). The scikit-learn digits data come from E. Alpaydin and C. Kaynak, [Optical Recognition of Handwritten Digits](https://doi.org/10.24432/C50P49), UCI, CC BY 4.0. The image shifts and rotations are applied locally. In the v1.1.0 PDF the embedded Libertinus font subset is subject to the [SIL Open Font License](https://github.com/alerque/libertinus/blob/master/OFL.txt). External works and hyperlinks are excluded from the project licenses.
 
-The New Computer Modern Math Book font subset in the PDF retains the [GUST Font License](https://tug.org/fonts/licenses/GUST-FONT-LICENSE.txt), copyright 2019-2026 Antonis Tsolomitis. Font files are not supplied separately.
+In that earlier PDF the New Computer Modern Math Book subset retains the [GUST Font License](https://tug.org/fonts/licenses/GUST-FONT-LICENSE.txt), copyright 2019-2026 Antonis Tsolomitis. The v1.1.1 PDF embeds [Latin Modern](https://ctan.org/pkg/lm) subsets under the GUST Font License and [AMSFonts](https://ctan.org/pkg/amsfonts) subsets under the SIL Open Font License, including Computer Modern and MSBM (copyright 1997, 2009 American Mathematical Society). Font files are not supplied separately.
 
 The follow-up uses the r2.16 training files of [Italian ISDT](https://github.com/UniversalDependencies/UD_Italian-ISDT/tree/r2.16) (CC BY-NC-SA 3.0), [Portuguese Bosque](https://github.com/UniversalDependencies/UD_Portuguese-Bosque/tree/r2.16) and [Dutch Alpino](https://github.com/UniversalDependencies/UD_Dutch-Alpino/tree/r2.16) (both CC BY-SA 4.0), and [Polish LFG](https://github.com/UniversalDependencies/UD_Polish-LFG/tree/r2.16) (GPL 3.0), with credit to the respective treebank contributors. The digit sources are LeCun, Cortes and Burges' [MNIST](https://docs.pytorch.org/vision/stable/generated/torchvision.datasets.MNIST.html) and the [USPS training data hosted by LIBSVM](https://www.csie.ntu.edu.tw/~cjlin/libsvmtools/datasets/multiclass.html#usps). We make no grant over the datasets or externally hosted material. Check applicable terms before downloading. No training records, model outputs per example or model artifacts are included.
